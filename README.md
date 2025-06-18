@@ -1,16 +1,33 @@
-# my_app
+# Flutter Exercise Tracker App
 
-A new Flutter project.
+A Flutter-based mobile and web application designed to help users track daily physical therapy exercises. Originally built to support a family member, the app focuses on simplicity, clarity, and accessibility.
+
+---
+
+## Features
+
+- Home screen with personalized greeting
+- Interactive checklist for daily exercises
+- Toggle buttons for marking completion
+- Minimal, user-friendly interface
+- Built using Flutter and Dart
+
+---
+
+## Tech Stack
+
+- Flutter (UI framework)
+- Dart (programming language)
+- Chrome (Web) or Android emulator for testing
+
+---
 
 ## Getting Started
 
-This project is a starting point for a Flutter application.
+To run this app locally:
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+git clone https://github.com/zeyneplu/flutter-exercise-tracker.git
+cd flutter-exercise-tracker
+flutter pub get
+flutter run -d chrome
