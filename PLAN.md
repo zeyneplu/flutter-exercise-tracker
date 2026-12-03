@@ -99,6 +99,24 @@ so even once a checklist exists, progress would be lost on restart.
 
 ## Decisions
 
+- **Storage format (step 5):** one `shared_preferences` string list per day,
+  key `checklist.<YYYY-MM-DD>` (the package adds its own `flutter.` prefix, so
+  localStorage shows `flutter.checklist.2026-12-03`). This is now a contract
+  with data on users' devices and is pinned by tests. Old days are kept; a day with
+  all five sample exercises ticked is about 100 bytes, under 40 KB a year, so
+  no clean-up yet.
+- **Storage opens lazily:** the repository opens `shared_preferences` on each
+  load/save instead of in `main()`, so a browser that blocks storage shows the
+  "Couldn't load" + Retry screen instead of a blank page.
+- **Wrong-typed stored data reads as "nothing done"** rather than crashing.
+- **No check of `setStringList`'s `false` result:** current implementations
+  report failures by throwing, which the screen already handles. Checking the
+  boolean would be an untestable branch without a fake platform package.
+- **`createApp()`:** `main()` is `runApp(createApp())`. Tests build
+  `createApp()` because calling `runApp` inside a widget test runs outside the
+  test's fake clock (it failed with an animation-timing assertion when it ran
+  after another test).
+
 - **Save first, then show the tick:** a tap saves the new state and only
   then updates the screen. If the save fails, the box stays as it was and a
   message says "Couldn't save your progress. Please try again." This trades a
@@ -214,7 +232,7 @@ and is ticked off here.
   and a visible error state if saving fails. Tests: state survives rebuilding
   the app with the same repository; a different day starts unchecked; a
   failing repository shows the error and does not pretend the save worked.
-- [ ] **5. Local persistence.** `SharedPreferencesChecklistRepository` as the
+- [x] **5. Local persistence.** `SharedPreferencesChecklistRepository` as the
   default in `main()`, stored per day, so progress survives a restart on web
   and mobile. Unit tests against the mocked preferences store (round trip,
   per-day isolation, corrupt stored data is ignored rather than crashing).
@@ -270,3 +288,16 @@ and is ticked off here.
   repository, 9 screen) each made a test assertion fail. 53 tests pass (UTC
   and UTC+14); analyze clean; web build OK; gate exit 0; Chromium: 0 -> 1 of 5
   on tap, no page errors.
+- **Step 5 (2026-12-03):** `SharedPreferencesChecklistRepository` is now the
+  app's storage (`shared_preferences` 2.5.3, newest that supports Dart 3.8.1).
+  12 new tests written first: repository and device-storage widget tests ran
+  against a do-nothing stub (8 failed; 2 passed by coincidence, then shown
+  useful by mutations); app wiring tests failed to compile until
+  `ExerciseTrackerApp` took a repository. One test failed after
+  implementing; root cause was calling `main()` (`runApp`) inside a widget
+  test; fixed by testing `createApp()`. 6 mutations (5 repository, 1 wiring)
+  each made a test fail. 65 tests pass (UTC and UTC+14); analyze clean; web
+  build OK; gate exit 0. Chromium: 0 -> tick -> 1 of 5, localStorage
+  `flutter.checklist.2026-12-03 = ["heel-slides"]`, reload -> still 1 of 5
+  with the same box checked; a fresh browser profile shows 0 of 5; no page
+  errors.

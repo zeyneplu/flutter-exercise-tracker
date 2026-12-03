@@ -13,13 +13,17 @@ a family member. The goal is a simple, clear, accessible daily checklist.
 - Tap an exercise to mark it done, tap again to undo
 - "x of y done" count with a progress bar, and "All done for today!" when
   every exercise is ticked
+- Progress is saved on the device for each day, so it survives closing the
+  app or reloading the page; each new day starts unticked
 
 Limitations right now:
 
-- **Progress is not saved yet.** The app saves each day's progress through a
-  storage interface, but the only storage so far keeps it in memory, so it
-  resets when the app restarts or the page reloads. On-device storage is the
-  next planned work.
+- **Progress stays on one device.** It is stored locally with
+  `shared_preferences` (browser localStorage on the web). There is no account
+  or sync, and clearing the browser's site data erases it. Saving was checked
+  in Chrome (tick, reload, still ticked); Android and iOS were not tested.
+- If the app is left open past midnight, ticks keep going to the previous day
+  until it is reopened.
 - **The exercise list is sample data** (a generic placeholder routine, not
   medical advice). The app says so on screen. There is no way to edit the list
   in the app yet; it is defined in `lib/models/exercise.dart`.
@@ -37,12 +41,15 @@ See [PLAN.md](PLAN.md) for the step list, decisions and open questions.
 - `lib/logic/greeting.dart` — greeting text
 - `lib/logic/date_key.dart` — per-day key (`YYYY-MM-DD`, local date)
 - `lib/data/checklist_repository.dart` — `ChecklistRepository` (load/save a
-  day's completed exercises) and its in-memory implementation
+  day's completed exercises) and an in-memory implementation used in tests
+- `lib/data/shared_preferences_checklist_repository.dart` — the on-device
+  storage the app uses (one entry per day, key `checklist.<YYYY-MM-DD>`)
 
 ## Tech stack
 
 - Flutter 3.32.4 (stable) / Dart 3.8.1
-- `flutter_test` for widget tests, `flutter_lints` for static analysis
+- `shared_preferences` for on-device storage
+- `flutter_test` for unit and widget tests, `flutter_lints` for static analysis
 
 ## Getting started
 
