@@ -5,29 +5,36 @@ a family member. The goal is a simple, clear, accessible daily checklist.
 
 ## Status
 
-**Early stage — work in progress.** The app screen is still the Flutter
-starter app (the default counter screen). The tracker's core logic exists and
-is unit-tested, but is **not on screen yet**:
+**Work in progress.** What works today:
 
-- `lib/models/exercise.dart` — `Exercise` and a placeholder sample routine
-  (sample data, not medical advice)
-- `lib/logic/daily_checklist.dart` — which exercises are done today, toggling,
+- Home screen with a time-of-day greeting ("Good morning" / "Good afternoon" /
+  "Good evening") and today's date
+- Daily checklist of exercises with sets/reps or duration
+- Tap an exercise to mark it done, tap again to undo
+- "x of y done" count with a progress bar, and "All done for today!" when
+  every exercise is ticked
+
+Limitations right now:
+
+- **Progress is not saved.** It is kept in memory and resets when the app
+  restarts or the page reloads. Saving per day is the next planned work.
+- **The exercise list is sample data** (a generic placeholder routine, not
+  medical advice). The app says so on screen. There is no way to edit the list
+  in the app yet; it is defined in `lib/models/exercise.dart`.
+- There is no backend. Firebase is not connected.
+
+See [PLAN.md](PLAN.md) for the step list, decisions and open questions.
+
+### Code layout
+
+- `lib/main.dart` — app entry point
+- `lib/screens/home_screen.dart` — the home screen
+- `lib/models/exercise.dart` — `Exercise` and the sample routine
+- `lib/logic/daily_checklist.dart` — which exercises are done, toggling,
   progress count
-- `lib/logic/date_key.dart` — per-day storage key (`YYYY-MM-DD`, local date)
-- `lib/logic/greeting.dart` — time-of-day greeting with an optional name
-
-The features below are being built in small, tested steps on the `build`
-branch. See [PLAN.md](PLAN.md) for the
-current state, the step list, and open questions.
-
-### Planned features (not working yet)
-
-- Home screen with a greeting
-- Daily checklist of exercises
-- Toggles for marking each exercise complete
-- Progress saved per day, so it survives restarting the app
-
-There is currently no backend and no data storage. Firebase is not connected.
+- `lib/logic/greeting.dart` — greeting text
+- `lib/logic/date_key.dart` — per-day key (`YYYY-MM-DD`, local date), for
+  saving progress later
 
 ## Tech stack
 
@@ -50,7 +57,7 @@ flutter run -d chrome
 
 ```bash
 flutter analyze     # static analysis
-flutter test        # widget tests
+flutter test        # unit and widget tests
 flutter build web   # production web build into build/web
 ```
 
@@ -68,11 +75,11 @@ it by hand: `echo '{}' | .claude/hooks/run-tests.sh; echo $?`.
 
 ## Repository notes
 
-- `lib/` — app source (currently the starter counter app)
+- `lib/` — app source
 - `test/` — unit and widget tests
 - `.claude/` — Claude Code settings and the test-gate hook
 - `my_app/` — leftover nested copies of the starter project; not used by the
-  app (see PLAN.md)
+  app and excluded from `flutter analyze` (see PLAN.md)
 
 ## Credits
 

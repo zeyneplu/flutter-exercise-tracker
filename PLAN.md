@@ -99,6 +99,21 @@ so even once a checklist exists, progress would be lost on restart.
 
 ## Decisions
 
+- **Analyzer excludes `my_app/**`:** once `lib/main.dart` stopped defining the
+  template's `MyApp`, the five nested template tests (which import
+  `package:my_app`, i.e. the root app) became 5 analyzer errors. `flutter test`
+  never ran them. Excluding the folder keeps `flutter analyze` meaningful
+  without deleting the owner's files.
+- **Sample-data notice on screen:** the home screen says the routine is a
+  sample, so nobody viewing the portfolio app mistakes it for a prescription.
+- **Home screen layout:** one scrolling list (greeting, date, progress, then
+  one checkbox row per exercise, tap anywhere on the row). It is tested at
+  320x568 with 2x text to make sure large-text users can reach every exercise.
+- **Browser check build:** the sandbox browser cannot reach Google's CDN, so
+  for the Chromium check I build with `--no-web-resources-cdn` (serves the
+  CanvasKit renderer from the build itself). The README's normal
+  `flutter build web` is unchanged.
+
 - **Greeting hours:** before 12:00 "Good morning", 12:00–16:59 "Good
   afternoon", from 17:00 "Good evening" (also after midnight, until noon it is
   "morning"). Name is trimmed; blank means no name.
@@ -175,7 +190,7 @@ and is ticked off here.
   `dateKey(DateTime)` helper (`YYYY-MM-DD`, local date), and a
   `greetingFor(DateTime, {name})` function. Unit tests for each, including
   edge cases (midnight/noon boundaries, toggling twice, unknown ids).
-- [ ] **3. Home screen.** Replace the counter page with the real home screen:
+- [x] **3. Home screen.** Replace the counter page with the real home screen:
   greeting, today's date, exercise checklist with completion toggles and an
   "x of y done" summary; app title/description updated. State in memory only.
   Replace the template counter test with widget tests (renders list, toggle
@@ -220,3 +235,14 @@ and is ticked off here.
   against a stub before implementing). 27 new tests (28 total). Mutation
   checks: 3 greeting, 1 dateKey and 6 checklist mutations each made the suite
   fail. Full suite passes in TZ=UTC and TZ=Pacific/Kiritimati (UTC+14).
+- **Step 3 (2026-12-03):** home screen replaces the counter page. 10 widget
+  tests written first (9 failed against an empty Scaffold, then 1 more for
+  the sample notice failed to compile, as did the rewritten app smoke test).
+  One test failed after implementation; root cause was the test (scrolling
+  stopped with the tile still below the screen), fixed with `ensureVisible`.
+  7 mutations of the screen, each made a test assertion fail (including a
+  non-scrolling layout: "RenderFlex overflowed by 1784 pixels"). 38 tests
+  pass (UTC and UTC+14); analyze clean after excluding `my_app/**`; web build
+  OK; in headless Chromium the page showed greeting, date, "0 of 5 done",
+  tapping the first row changed it to "1 of 5 done" with that checkbox
+  checked, no page errors.
