@@ -73,6 +73,18 @@ flutter build web   # production web build into build/web
 These three commands pass on a clean checkout with Flutter 3.32.4 on Linux.
 Android, iOS, macOS, Windows and Linux desktop builds have not been verified.
 
+### Continuous integration
+
+`.github/workflows/ci.yml` runs `flutter pub get`, `flutter analyze` and
+`flutter test` with Flutter 3.32.4 on every push to `main` or `build` and on
+pull requests. It uses a read-only token and no secrets.
+
+### Credentials
+
+Firebase config files (`google-services.json`, `GoogleService-Info.plist`,
+`firebase_options.dart`), `.env` files and service-account keys are listed in
+`.gitignore` so they cannot be committed by accident.
+
 ### Test gate for Claude Code sessions
 
 `.claude/settings.json` registers a Stop hook, `.claude/hooks/run-tests.sh`,

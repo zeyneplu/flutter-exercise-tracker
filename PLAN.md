@@ -99,6 +99,19 @@ so even once a checklist exists, progress would be lost on restart.
 
 ## Decisions
 
+- **CI (step 6):** one GitHub Actions job on `ubuntu-latest` (free for this
+  public repo): pub get, analyze, test with Flutter 3.32.4, the version the
+  app is developed with. Read-only `contents` permission, no secrets,
+  `persist-credentials: false`, 15-minute timeout. Third-party actions are
+  pinned to commit SHAs (checkout v7.0.1, subosito/flutter-action v2.23.0) so a
+  moved tag cannot change what runs. No web build or format check in CI yet,
+  to keep it to what the plan asked for.
+- **Ignored credentials:** Firebase config files, `.env*`, `*.env` and
+  `service-account*.json` are ignored; Android signing files were already
+  ignored by `android/.gitignore`. `.firebaserc` / `firebase.json` are not
+  ignored: they hold a project id and hosting settings, not keys, and Firebase
+  expects them committed.
+
 - **Storage format (step 5):** one `shared_preferences` string list per day,
   key `checklist.<YYYY-MM-DD>` (the package adds its own `flutter.` prefix, so
   localStorage shows `flutter.checklist.2026-12-03`). This is now a contract
@@ -246,7 +259,7 @@ and is ticked off here.
 - [x] **5a. Day rollover.** If the app is open across midnight, switch to the
   new day's checklist (on resume and on a timer), with a widget test using an
   injected clock.
-- [ ] **6. Repo hygiene + CI.** Add Firebase config
+- [x] **6. Repo hygiene + CI.** Add Firebase config
   files (`google-services.json`, `GoogleService-Info.plist`,
   `firebase_options.dart`, `.firebaserc`, `.env*`) to `.gitignore` so they
   cannot be committed by accident; add a GitHub Actions workflow running
