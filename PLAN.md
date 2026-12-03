@@ -99,6 +99,16 @@ so even once a checklist exists, progress would be lost on restart.
 
 ## Decisions
 
+- **README discloses AI assistance (step 7):** the "Project history" section
+  says the repo started as the Flutter starter template and that the features
+  were built on `build` with the help of Claude Code. This is accurate and
+  matters for a portfolio; the owner may reword it but should keep it true
+  (listed under "Decisions for owner" in the step 7 report).
+- **Screenshot (step 7):** `docs/screenshot.png` (800x1440, 98 KB) taken from
+  the web build in headless Chromium with a fixed clock (Tuesday 10 March
+  2026, 09:15) and two exercises ticked, so it does not show a real person's
+  data or today's date. Retake it if the UI changes.
+
 - **CI (step 6):** one GitHub Actions job on `ubuntu-latest` (free for this
   public repo): pub get, analyze, test with Flutter 3.32.4, the version the
   app is developed with. Read-only `contents` permission, no secrets,
@@ -264,7 +274,7 @@ and is ticked off here.
   `firebase_options.dart`, `.firebaserc`, `.env*`) to `.gitignore` so they
   cannot be committed by accident; add a GitHub Actions workflow running
   `flutter analyze` and `flutter test` on pushes and pull requests.
-- [ ] **7. README final pass.** Update features to what now works, add a
+- [x] **7. README final pass.** Update features to what now works, add a
   screenshot from the web build, a short architecture section (model →
   repository → UI) and a "Known limitations" section (Firebase not connected,
   sample exercise data, native builds unverified).
@@ -341,3 +351,11 @@ and is ticked off here.
   1.5 minutes with Flutter stable-3.32.4; every step succeeded; analyze "No
   issues found!", 71 tests passed and 0 failed. Same steps run locally on a
   fresh clone: 71 passed, analyze clean, web build OK, gate exit 0.
+- **Step 7 (2026-12-03):** README rewritten: screenshot, what it does,
+  sample-data and no-Firebase statements, project history (started as the
+  starter template; features built afterwards with Claude Code), architecture,
+  known limitations. Every file path, setting and behaviour named in the
+  README was checked against the code (all 14 paths exist, all 8 `lib/` files
+  listed, `lib/logic` has no Flutter imports, storage key, check interval, CI
+  triggers, package id, 5 nested copies, no Firebase anywhere in lib or
+  pubspec).
