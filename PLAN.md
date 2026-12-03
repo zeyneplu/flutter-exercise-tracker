@@ -99,6 +99,10 @@ so even once a checklist exists, progress would be lost on restart.
 
 ## Decisions
 
+- **Test gate when Flutter is missing:** the hook reports and exits 1
+  (non-blocking) instead of blocking, because a session without the SDK could
+  never satisfy it. In that case the gate has not checked anything.
+
 - **Flutter version:** pin work to Flutter 3.32.4 / Dart 3.8.1, the version
   the project was created with, rather than upgrading the SDK.
 - **Rebuild rather than wait:** since I am told not to stop and ask, I will
@@ -137,6 +141,14 @@ and is ticked off here.
   version. *Verified:* fresh clone of the branch → `flutter pub get`,
   `flutter analyze`, `flutter test`, `flutter build web` all succeed exactly
   as the README states.
+- [x] **1a. Test gate (requested by the coordinating session).**
+  `.claude/settings.json` Stop hook → `.claude/hooks/run-tests.sh` runs
+  `flutter test` (110 s cap); exit 2 with the failing output on failure, exit 0
+  on success or when `stop_hook_active` is true (no loops), exit 1
+  (non-blocking) if Flutter is missing or the run times out. *Verified by
+  hand:* passing suite → exit 0; with a deliberately failing test → exit 2 and
+  the failure printed; same failing test with `stop_hook_active: true` →
+  exit 0; Flutter hidden → exit 1. The failing test was removed afterwards.
 - [ ] **2. Exercise model + checklist logic (pure Dart).** `Exercise`
   (id, name, detail), a sample exercise list marked as placeholder data, a
   `DailyChecklist` value type (toggle, isDone, completed count, all done), a
@@ -179,3 +191,5 @@ and is ticked off here.
 - **Step 1 (2026-12-03):** installed Flutter 3.32.4; baseline analyze / test /
   web build all green on the untouched checkout; wrote this plan; rewrote the
   README. Re-verified from a fresh clone of the pushed branch.
+- **Step 1a (2026-12-03):** added the Stop-hook test gate and proved it by hand
+  (pass → 0, deliberate failure → 2, loop guard → 0, no Flutter → 1).

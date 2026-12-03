@@ -48,9 +48,18 @@ flutter build web   # production web build into build/web
 These three commands pass on a clean checkout with Flutter 3.32.4 on Linux.
 Android, iOS, macOS, Windows and Linux desktop builds have not been verified.
 
+### Test gate for Claude Code sessions
+
+`.claude/settings.json` registers a Stop hook, `.claude/hooks/run-tests.sh`,
+which runs `flutter test` whenever a Claude Code session in this repo tries to
+end a turn. If tests fail it exits 2 and the turn cannot end until they pass.
+If no Flutter SDK can be found it reports that and does not block. You can run
+it by hand: `echo '{}' | .claude/hooks/run-tests.sh; echo $?`.
+
 ## Repository notes
 
 - `lib/` — app source (currently the starter counter app)
 - `test/` — tests
+- `.claude/` — Claude Code settings and the test-gate hook
 - `my_app/` — leftover nested copies of the starter project; not used by the
   app (see PLAN.md)
