@@ -331,3 +331,13 @@ and is ticked off here.
   "Wednesday, March 11", 0 of 5, "Good morning", localStorage still holds
   `flutter.checklist.2026-03-10 = ["ankle-pumps"]`; no page errors. Step 5
   reload check re-run: still passes.
+- **Step 6 (2026-12-03):** `.gitignore` now covers Firebase config files,
+  `.env*`/`*.env` and `service-account*.json` (checked with `git
+  check-ignore` on 8 dummy paths, all ignored; 5 real files not ignored; no
+  tracked file matches the new rules; `git add -A --dry-run` with dummy
+  `google-services.json`, `firebase_options.dart` and `.env` staged none of
+  them). `.github/workflows/ci.yml` added; the push including it was accepted.
+  First run on GitHub (run 47219167384, commit 23f5342): success in about
+  1.5 minutes with Flutter stable-3.32.4; every step succeeded; analyze "No
+  issues found!", 71 tests passed and 0 failed. Same steps run locally on a
+  fresh clone: 71 passed, analyze clean, web build OK, gate exit 0.
