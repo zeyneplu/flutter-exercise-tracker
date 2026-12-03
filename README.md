@@ -52,7 +52,8 @@ Android, iOS, macOS, Windows and Linux desktop builds have not been verified.
 
 `.claude/settings.json` registers a Stop hook, `.claude/hooks/run-tests.sh`,
 which runs `flutter test` whenever a Claude Code session in this repo tries to
-end a turn. If tests fail it exits 2 and the turn cannot end until they pass.
+end a turn. If tests fail it exits 2, which blocks the stop once and hands the failing
+output back to Claude to fix (it does not block a second time, so it cannot loop).
 If no Flutter SDK can be found it reports that and does not block. You can run
 it by hand: `echo '{}' | .claude/hooks/run-tests.sh; echo $?`.
 
