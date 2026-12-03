@@ -5,10 +5,19 @@ a family member. The goal is a simple, clear, accessible daily checklist.
 
 ## Status
 
-**Early stage — work in progress.** What is in this repository right now is the
-Flutter starter app (the default counter screen) and its one widget test. The
-tracker features below are **not implemented yet**; they are being built in
-small, tested steps on the `build` branch. See [PLAN.md](PLAN.md) for the
+**Early stage — work in progress.** The app screen is still the Flutter
+starter app (the default counter screen). The tracker's core logic exists and
+is unit-tested, but is **not on screen yet**:
+
+- `lib/models/exercise.dart` — `Exercise` and a placeholder sample routine
+  (sample data, not medical advice)
+- `lib/logic/daily_checklist.dart` — which exercises are done today, toggling,
+  progress count
+- `lib/logic/date_key.dart` — per-day storage key (`YYYY-MM-DD`, local date)
+- `lib/logic/greeting.dart` — time-of-day greeting with an optional name
+
+The features below are being built in small, tested steps on the `build`
+branch. See [PLAN.md](PLAN.md) for the
 current state, the step list, and open questions.
 
 ### Planned features (not working yet)
@@ -60,7 +69,14 @@ it by hand: `echo '{}' | .claude/hooks/run-tests.sh; echo $?`.
 ## Repository notes
 
 - `lib/` — app source (currently the starter counter app)
-- `test/` — tests
+- `test/` — unit and widget tests
 - `.claude/` — Claude Code settings and the test-gate hook
 - `my_app/` — leftover nested copies of the starter project; not used by the
   app (see PLAN.md)
+
+## Credits
+
+The development-method skills in `.claude/skills/` (test-driven-development,
+verification-before-completion, systematic-debugging) are copied unchanged
+from [obra/superpowers](https://github.com/obra/superpowers) by Jesse Vincent,
+MIT licensed; see `.claude/skills/SUPERPOWERS-LICENSE`.

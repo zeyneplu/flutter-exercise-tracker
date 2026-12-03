@@ -99,6 +99,19 @@ so even once a checklist exists, progress would be lost on restart.
 
 ## Decisions
 
+- **Greeting hours:** before 12:00 "Good morning", 12:00–16:59 "Good
+  afternoon", from 17:00 "Good evening" (also after midnight, until noon it is
+  "morning"). Name is trimmed; blank means no name.
+- **Checklist rules:** toggling an id that is not in today's list throws
+  `ArgumentError` (a programming error, not user input). Saved ids that are no
+  longer in the exercise list are silently dropped, so changing the routine
+  never crashes or miscounts. An empty routine is never "all done".
+- **Day boundary:** `dateKey` uses the device's local date, converting UTC
+  input to local first, so "today" matches the clock the user sees.
+- **Skills vs. rules:** where a Superpowers skill says "ask your human
+  partner", I pick a default and record it here instead, per the coordinator's
+  rules.
+
 - **Test gate when Flutter is missing:** the hook reports and exits 1
   (non-blocking) instead of blocking, because a session without the SDK could
   never satisfy it. In that case the gate has not checked anything.
@@ -149,7 +162,14 @@ and is ticked off here.
   hand:* passing suite → exit 0; with a deliberately failing test → exit 2 and
   the failure printed; same failing test with `stop_hook_active: true` →
   exit 0; Flutter hidden → exit 1. The failing test was removed afterwards.
-- [ ] **2. Exercise model + checklist logic (pure Dart).** `Exercise`
+- [x] **1b. Superpowers skills (requested by the coordinating session).**
+  The coordinator pushed `test-driven-development`,
+  `verification-before-completion` and `systematic-debugging` from
+  obra/superpowers (MIT, licence at `.claude/skills/SUPERPOWERS-LICENSE`) in
+  commit f911a76; I pulled it, read the skill files before following them,
+  and credited the source in the README. They are not offered through this
+  session's Skill tool, so they are read from file at the start of each step.
+- [x] **2. Exercise model + checklist logic (pure Dart).** `Exercise`
   (id, name, detail), a sample exercise list marked as placeholder data, a
   `DailyChecklist` value type (toggle, isDone, completed count, all done), a
   `dateKey(DateTime)` helper (`YYYY-MM-DD`, local date), and a
@@ -193,3 +213,10 @@ and is ticked off here.
   README. Re-verified from a fresh clone of the pushed branch.
 - **Step 1a (2026-12-03):** added the Stop-hook test gate and proved it by hand
   (pass → 0, deliberate failure → 2, loop guard → 0, no Flutter → 1).
+- **Step 1b (2026-12-03):** pulled the coordinator's skills commit (f911a76),
+  added the README credit.
+- **Step 2 (2026-12-03):** `Exercise` + `sampleExercises`, `DailyChecklist`,
+  `dateKey`, `greetingFor`, written test-first (each test file watched failing
+  against a stub before implementing). 27 new tests (28 total). Mutation
+  checks: 3 greeting, 1 dateKey and 6 checklist mutations each made the suite
+  fail. Full suite passes in TZ=UTC and TZ=Pacific/Kiritimati (UTC+14).
