@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../data/checklist_repository.dart';
@@ -7,6 +9,9 @@ import '../logic/greeting.dart';
 import '../models/exercise.dart';
 
 /// Today's greeting, date, progress and exercise checklist.
+///
+/// If the app stays open across midnight (or returns from the background on a
+/// new day), the screen switches to that day's checklist.
 ///
 /// Progress for today is loaded from and saved to [HomeScreen.repository].
 class HomeScreen extends StatefulWidget {
@@ -37,28 +42,64 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
-  /// Today's storage key, fixed when the screen opens.
-  late final String _dateKey = dateKey(widget.now());
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
+  /// How often to check whether the day has changed while the app is open.
+  static const _dayCheckInterval = Duration(minutes: 1);
+
+  /// Storage key of the day on screen; set by [_load].
+  late String _dateKey;
 
   /// Null while loading or after a failed load.
   DailyChecklist? _checklist;
   Object? _loadError;
+  bool _loading = false;
   bool _saving = false;
+  Timer? _dayCheckTimer;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _dayCheckTimer = Timer.periodic(_dayCheckInterval, (_) => _checkDay());
     _load();
   }
 
+  @override
+  void dispose() {
+    _dayCheckTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _checkDay();
+  }
+
+  /// Moves to the new day's checklist once the date changes; otherwise just
+  /// rebuilds so the greeting follows the clock. Waits while a load or save is
+  /// running, so a late save still lands on the day it was made for; the next
+  /// check catches up.
+  void _checkDay() {
+    if (!mounted || _loading || _saving) return;
+    if (dateKey(widget.now()) != _dateKey) {
+      _load();
+    } else {
+      setState(() {});
+    }
+  }
+
+  /// Loads the progress of the current day (also used by Retry).
   Future<void> _load() async {
+    final key = dateKey(widget.now());
     setState(() {
+      _dateKey = key;
+      _loading = true;
       _checklist = null;
       _loadError = null;
     });
     try {
-      final completed = await widget.repository.loadCompleted(_dateKey);
+      final completed = await widget.repository.loadCompleted(key);
       if (!mounted) return;
       setState(() {
         _checklist = DailyChecklist(
@@ -69,6 +110,8 @@ class _HomeScreenState extends State<HomeScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() => _loadError = error);
+    } finally {
+      _loading = false;
     }
   }
 

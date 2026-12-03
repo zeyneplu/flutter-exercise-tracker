@@ -126,9 +126,15 @@ so even once a checklist exists, progress would be lost on restart.
 - **Load errors:** the screen shows "Couldn't load today's progress." with a
   Retry button instead of an empty checklist, so a storage problem never looks
   like "nothing done today".
-- **Day is fixed when the screen opens:** the storage key is today's date at
-  launch. If the app stays open past midnight, ticks still go to the previous
-  day until it is reopened. Recorded as known limitation; see step 5a.
+- **Day rollover (step 5a, replaces "day is fixed when the screen opens"):**
+  the screen checks the date once a minute and whenever the app returns to the
+  foreground. On a new day it loads that day's checklist; on the same day it
+  only rebuilds so the greeting follows the clock (no reload, no spinner). It
+  never switches while a load or save is running, so a late save lands on the
+  day it was made for; the next check catches up. One minute is a trade-off:
+  ticks made in the first minute after midnight can still go to the previous
+  day, which is acceptable for a daily checklist. Retry also reloads the
+  current day.
 
 - **Analyzer excludes `my_app/**`:** once `lib/main.dart` stopped defining the
   template's `MyApp`, the five nested template tests (which import
@@ -237,7 +243,7 @@ and is ticked off here.
   and mobile. Unit tests against the mocked preferences store (round trip,
   per-day isolation, corrupt stored data is ignored rather than crashing).
   Verify in Chromium: tick, reload page, still ticked.
-- [ ] **5a. Day rollover.** If the app is open across midnight, switch to the
+- [x] **5a. Day rollover.** If the app is open across midnight, switch to the
   new day's checklist (on resume and on a timer), with a widget test using an
   injected clock.
 - [ ] **6. Repo hygiene + CI.** Add Firebase config
@@ -301,3 +307,14 @@ and is ticked off here.
   `flutter.checklist.2026-12-03 = ["heel-slides"]`, reload -> still 1 of 5
   with the same box checked; a fresh browser profile shows 0 of 5; no page
   errors.
+- **Step 5a (2026-12-03):** day rollover. 6 widget tests with an injected
+  clock written first: 5 failed on assertions against the old screen, 1
+  ("does not reload within the same day") passed because there was no timer,
+  then shown useful by a mutation. 7 mutations (no timer, ignore app resume,
+  reload every minute, switch during a save, timer not cancelled, greeting not
+  refreshed, reload keeps old day) each made the suite fail. 71 tests pass
+  (UTC and UTC+14); analyze clean; web build OK; gate exit 0. Chromium with
+  Playwright's fake clock: 23:59 "Tuesday, March 10" 1 of 5 -> 2 min later
+  "Wednesday, March 11", 0 of 5, "Good morning", localStorage still holds
+  `flutter.checklist.2026-03-10 = ["ankle-pumps"]`; no page errors. Step 5
+  reload check re-run: still passes.

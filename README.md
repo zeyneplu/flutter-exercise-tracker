@@ -14,7 +14,8 @@ a family member. The goal is a simple, clear, accessible daily checklist.
 - "x of y done" count with a progress bar, and "All done for today!" when
   every exercise is ticked
 - Progress is saved on the device for each day, so it survives closing the
-  app or reloading the page; each new day starts unticked
+  app or reloading the page; each new day starts unticked, including when the
+  app is left open past midnight
 
 Limitations right now:
 
@@ -22,8 +23,6 @@ Limitations right now:
   `shared_preferences` (browser localStorage on the web). There is no account
   or sync, and clearing the browser's site data erases it. Saving was checked
   in Chrome (tick, reload, still ticked); Android and iOS were not tested.
-- If the app is left open past midnight, ticks keep going to the previous day
-  until it is reopened.
 - **The exercise list is sample data** (a generic placeholder routine, not
   medical advice). The app says so on screen. There is no way to edit the list
   in the app yet; it is defined in `lib/models/exercise.dart`.
