@@ -1,0 +1,181 @@
+# PLAN
+
+Working notes for making this project solid and presentable. All work happens on
+the `build` branch, one small verified step at a time.
+
+## What I found (2026-12-03, clean checkout of `build` = `main` @ 28b2257)
+
+### The tracker code is not in this repository
+
+**This is the most important finding.** `lib/main.dart` is the unmodified
+Flutter starter template (the "You have pushed the button this many times"
+counter app), and `test/widget_test.dart` is the unmodified template counter
+test. There is no greeting, no exercise list, no checklist and no completion
+toggle anywhere in the repo, on either branch (`main` and `build` are the same
+commit; the history is two commits: "Initial commit" and "Update README.md").
+
+The README, however, listed those features as existing. So before this plan the
+README described an app the repository does not contain. Most likely the real
+code was written locally and never committed/pushed, or `flutter create` output
+was pushed by mistake instead of the working copy.
+
+### Toolchain and baseline
+
+- Flutter was not installed in the container. I installed **Flutter 3.32.4
+  (stable, Dart 3.8.1)** — the exact release recorded in `.metadata`
+  (revision `6fba2447e9`) and matching `sdk: ^3.8.1` in `pubspec.yaml`.
+- From a clean checkout:
+  - `flutter pub get` — OK
+  - `flutter analyze` — "No issues found!"
+  - `flutter test` — 1 test, passes (the template counter test)
+  - `flutter build web` — OK (`build/web`, ignored by git)
+- Android/iOS/macOS/Windows builds were **not** attempted (no Android SDK,
+  Xcode or Windows toolchain in the container). Only web + tests are verified.
+
+### The stray `my_app` folder
+
+`my_app/` is a copy of the whole Flutter project nested inside itself **five
+levels deep** (`my_app/my_app/my_app/my_app/my_app`), 630 of the repo's 759
+tracked files, about 5 MB. Every level is the same untouched starter project:
+all six `lib/main.dart` files (root + 5 copies) are byte-identical, as are all
+six `test/widget_test.dart` files; apart from `README.md` (the copies have the
+stock "A new Flutter project" README) the tracked files of each level are
+identical to the root. It looks like the project folder was repeatedly copied
+into itself (or `flutter create my_app` was run inside the project) before the
+first commit.
+
+It contains nothing unique, is not referenced by the root project, and is not
+built or tested by the root `flutter` commands. **I have not deleted it** — see
+"Needs from owner".
+
+### Firebase
+
+Firebase is **not wired in at all**:
+
+- no `firebase_core` / `cloud_firestore` / any Firebase package in
+  `pubspec.yaml` or `pubspec.lock`;
+- no `firebase_options.dart`, `google-services.json`,
+  `GoogleService-Info.plist`, `firebase.json` or `.firebaserc`;
+- no Google Services Gradle plugin in `android/`;
+- the word "firebase" does not occur anywhere in the repository.
+
+There is also no local persistence of any kind (no `shared_preferences` etc.),
+so even once a checklist exists, progress would be lost on restart.
+
+### Other small problems
+
+- `README.md`: the code block under "Getting Started" was never closed, so the
+  end of the page renders as code. (Fixed in step 1.)
+- `pubspec.yaml` description is still "A new Flutter project."; the app title
+  is "Flutter Demo"; the Dart package / Android application id is still
+  `my_app` / `com.example.my_app`.
+
+## Needs from owner
+
+1. **The real app code.** If the tracker (greeting, checklist, toggles) exists
+   on your machine, please push it. It should replace the rebuilt version
+   planned below — your own code is what belongs in your portfolio. Until then
+   the steps below rebuild the features the README described, in small tested
+   pieces, so the repo matches its description. Please read that code and make
+   sure you can explain every line before presenting it as your work.
+2. **Resume wording.** The resume line says "(Flutter, Firebase)". Nothing in
+   this repo uses Firebase today. Until a Firebase project is connected (item
+   3), the accurate description is "Flutter" with local on-device storage.
+3. **A Firebase project** (only you can do this): create a project in the
+   Firebase console, enable Cloud Firestore, run `flutterfire configure` to
+   generate `lib/firebase_options.dart`, and decide whether the generated
+   config may be committed (web/mobile Firebase API keys are identifiers, not
+   secrets, but security rules must then be locked down). Until that exists,
+   the Firestore implementation (step 8) cannot be run or verified and will
+   not be claimed in the README.
+4. **`my_app/` folder.** Confirm it can be deleted (recommended: it is 83% of
+   the tracked files and pure duplication). I have left it untouched.
+5. **The exercise list.** I do not know the real exercises prescribed. The
+   rebuilt app will ship a short placeholder list, clearly marked as sample
+   data; please replace it with the real one (or tell me what it is).
+6. **Greeting name.** The README says "personalized greeting"; I do not know
+   the family member's name and will not invent one. The default is a
+   time-of-day greeting ("Good morning") with an optional name.
+
+## Decisions
+
+- **Flutter version:** pin work to Flutter 3.32.4 / Dart 3.8.1, the version
+  the project was created with, rather than upgrading the SDK.
+- **Rebuild rather than wait:** since I am told not to stop and ask, I will
+  implement the described features (greeting, daily checklist, toggles) from
+  scratch in small steps, and say so plainly here and in the README. Nothing
+  of the owner's is deleted; the template counter code is replaced only when
+  the real home screen lands (step 3), and remains in git history.
+- **README honesty first:** step 1 rewrites the README to describe only what
+  exists, before any feature work, so the branch is never overselling.
+- **Keep the package name `my_app`** (and `com.example.my_app`) for now.
+  Renaming touches Android/iOS/macOS/Linux/Windows project files I cannot
+  build here, so it is not worth the risk. Only the human-visible description
+  and app title will change.
+- **Leave `my_app/` alone** until the owner confirms deletion.
+- **Persistence design:** a `ChecklistRepository` interface (load/save the set
+  of completed exercise ids for a given calendar day). Implementations:
+  in-memory (tests), `shared_preferences` (default, works on web and mobile
+  with no account), and later Firestore. The app and all tests run without a
+  Firebase project.
+- **No Firebase packages are added until the owner supplies a project**, so
+  the build stays simple and the README never implies a backend that is not
+  there.
+- **Verification scope:** `flutter analyze`, `flutter test` and
+  `flutter build web` in the container; web UI exercised in headless Chromium
+  where a step changes what is on screen. Native mobile/desktop builds are out
+  of scope here and stated as unverified.
+
+## Steps
+
+Each step is one commit (or a few) on `build`, ends with analyze + tests green,
+and is ticked off here.
+
+- [x] **1. Honest README + this plan.** Rewrite `README.md` to describe what
+  the repo actually contains today (starter app; tracker features planned),
+  fix the unclosed code block, document the verified commands and Flutter
+  version. *Verified:* fresh clone of the branch → `flutter pub get`,
+  `flutter analyze`, `flutter test`, `flutter build web` all succeed exactly
+  as the README states.
+- [ ] **2. Exercise model + checklist logic (pure Dart).** `Exercise`
+  (id, name, detail), a sample exercise list marked as placeholder data, a
+  `DailyChecklist` value type (toggle, isDone, completed count, all done), a
+  `dateKey(DateTime)` helper (`YYYY-MM-DD`, local date), and a
+  `greetingFor(DateTime, {name})` function. Unit tests for each, including
+  edge cases (midnight/noon boundaries, toggling twice, unknown ids).
+- [ ] **3. Home screen.** Replace the counter page with the real home screen:
+  greeting, today's date, exercise checklist with completion toggles and an
+  "x of y done" summary; app title/description updated. State in memory only.
+  Replace the template counter test with widget tests (renders list, toggle
+  marks done, toggle again un-marks, summary updates). Exercise in Chromium
+  and take a screenshot.
+- [ ] **4. `ChecklistRepository` interface + in-memory implementation.** Home
+  screen loads/saves through the repository (injected), with a loading state
+  and a visible error state if saving fails. Tests: state survives rebuilding
+  the app with the same repository; a different day starts unchecked; a
+  failing repository shows the error and does not pretend the save worked.
+- [ ] **5. Local persistence.** `SharedPreferencesChecklistRepository` as the
+  default in `main()`, stored per day, so progress survives a restart on web
+  and mobile. Unit tests against the mocked preferences store (round trip,
+  per-day isolation, corrupt stored data is ignored rather than crashing).
+  Verify in Chromium: tick, reload page, still ticked.
+- [ ] **6. Repo hygiene + CI.** Add Firebase config
+  files (`google-services.json`, `GoogleService-Info.plist`,
+  `firebase_options.dart`, `.firebaserc`, `.env*`) to `.gitignore` so they
+  cannot be committed by accident; add a GitHub Actions workflow running
+  `flutter analyze` and `flutter test` on pushes and pull requests.
+- [ ] **7. README final pass.** Update features to what now works, add a
+  screenshot from the web build, a short architecture section (model →
+  repository → UI) and a "Known limitations" section (Firebase not connected,
+  sample exercise data, native builds unverified).
+- [ ] **8. Firestore implementation — BLOCKED on "Needs from owner" item 3.**
+  `FirestoreChecklistRepository` implementing the same interface
+  (`users/{uid}/days/{YYYY-MM-DD}`), selected at startup only when Firebase is
+  configured, local storage otherwise. Will not be started, and Firebase will
+  not be mentioned as a feature, until the owner provides the project.
+
+## Log
+
+- **Step 1 (2026-12-03):** installed Flutter 3.32.4; baseline analyze / test /
+  web build all green on the untouched checkout; wrote this plan; rewrote the
+  README. Re-verified from a fresh clone of the pushed branch.
