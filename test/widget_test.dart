@@ -10,6 +10,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(const ExerciseTrackerApp());
+    await tester.pumpAndSettle();
 
     expect(find.byType(HomeScreen), findsOneWidget);
     expect(find.text('Exercise Tracker'), findsOneWidget);

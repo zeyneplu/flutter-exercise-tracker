@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'data/checklist_repository.dart';
 import 'models/exercise.dart';
 import 'screens/home_screen.dart';
 
@@ -17,8 +18,10 @@ class ExerciseTrackerApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
       ),
-      home: const HomeScreen(
+      home: HomeScreen(
         exercises: sampleExercises,
+        // In memory only for now: progress resets when the app restarts.
+        repository: InMemoryChecklistRepository(),
         showSampleNotice: true,
       ),
     );

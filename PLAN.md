@@ -99,6 +99,19 @@ so even once a checklist exists, progress would be lost on restart.
 
 ## Decisions
 
+- **Save first, then show the tick:** a tap saves the new state and only
+  then updates the screen. If the save fails, the box stays as it was and a
+  message says "Couldn't save your progress. Please try again." This trades a
+  few milliseconds of delay (local storage) for never showing progress that
+  was not stored. Taps during a save are ignored, so saves cannot land out of
+  order.
+- **Load errors:** the screen shows "Couldn't load today's progress." with a
+  Retry button instead of an empty checklist, so a storage problem never looks
+  like "nothing done today".
+- **Day is fixed when the screen opens:** the storage key is today's date at
+  launch. If the app stays open past midnight, ticks still go to the previous
+  day until it is reopened. Recorded as known limitation; see step 5a.
+
 - **Analyzer excludes `my_app/**`:** once `lib/main.dart` stopped defining the
   template's `MyApp`, the five nested template tests (which import
   `package:my_app`, i.e. the root app) became 5 analyzer errors. `flutter test`
@@ -196,7 +209,7 @@ and is ticked off here.
   Replace the template counter test with widget tests (renders list, toggle
   marks done, toggle again un-marks, summary updates). Exercise in Chromium
   and take a screenshot.
-- [ ] **4. `ChecklistRepository` interface + in-memory implementation.** Home
+- [x] **4. `ChecklistRepository` interface + in-memory implementation.** Home
   screen loads/saves through the repository (injected), with a loading state
   and a visible error state if saving fails. Tests: state survives rebuilding
   the app with the same repository; a different day starts unchecked; a
@@ -206,6 +219,9 @@ and is ticked off here.
   and mobile. Unit tests against the mocked preferences store (round trip,
   per-day isolation, corrupt stored data is ignored rather than crashing).
   Verify in Chromium: tick, reload page, still ticked.
+- [ ] **5a. Day rollover.** If the app is open across midnight, switch to the
+  new day's checklist (on resume and on a timer), with a widget test using an
+  injected clock.
 - [ ] **6. Repo hygiene + CI.** Add Firebase config
   files (`google-services.json`, `GoogleService-Info.plist`,
   `firebase_options.dart`, `.firebaserc`, `.env*`) to `.gitignore` so they
@@ -246,3 +262,11 @@ and is ticked off here.
   OK; in headless Chromium the page showed greeting, date, "0 of 5 done",
   tapping the first row changed it to "1 of 5 done" with that checkbox
   checked, no page errors.
+- **Step 4 (2026-12-03):** `ChecklistRepository` + `InMemoryChecklistRepository`;
+  home screen loads today's progress (spinner, error + Retry) and saves on
+  each tap (save first, error message on failure, taps ignored mid-save).
+  15 new tests written first: 13 failed against stubs, 2 passed against
+  stubs by coincidence (then shown useful by mutations). 12 mutations (3
+  repository, 9 screen) each made a test assertion fail. 53 tests pass (UTC
+  and UTC+14); analyze clean; web build OK; gate exit 0; Chromium: 0 -> 1 of 5
+  on tap, no page errors.

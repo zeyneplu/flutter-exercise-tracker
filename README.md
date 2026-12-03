@@ -16,8 +16,10 @@ a family member. The goal is a simple, clear, accessible daily checklist.
 
 Limitations right now:
 
-- **Progress is not saved.** It is kept in memory and resets when the app
-  restarts or the page reloads. Saving per day is the next planned work.
+- **Progress is not saved yet.** The app saves each day's progress through a
+  storage interface, but the only storage so far keeps it in memory, so it
+  resets when the app restarts or the page reloads. On-device storage is the
+  next planned work.
 - **The exercise list is sample data** (a generic placeholder routine, not
   medical advice). The app says so on screen. There is no way to edit the list
   in the app yet; it is defined in `lib/models/exercise.dart`.
@@ -33,8 +35,9 @@ See [PLAN.md](PLAN.md) for the step list, decisions and open questions.
 - `lib/logic/daily_checklist.dart` — which exercises are done, toggling,
   progress count
 - `lib/logic/greeting.dart` — greeting text
-- `lib/logic/date_key.dart` — per-day key (`YYYY-MM-DD`, local date), for
-  saving progress later
+- `lib/logic/date_key.dart` — per-day key (`YYYY-MM-DD`, local date)
+- `lib/data/checklist_repository.dart` — `ChecklistRepository` (load/save a
+  day's completed exercises) and its in-memory implementation
 
 ## Tech stack
 

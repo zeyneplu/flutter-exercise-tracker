@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:my_app/data/checklist_repository.dart';
 import 'package:my_app/models/exercise.dart';
 import 'package:my_app/screens/home_screen.dart';
 
@@ -16,12 +17,19 @@ Future<void> pumpHome(
   List<Exercise> exercises = three,
   DateTime Function() now = tuesdayMorning,
   String? name,
-}) {
-  return tester.pumpWidget(
+}) async {
+  await tester.pumpWidget(
     MaterialApp(
-      home: HomeScreen(exercises: exercises, now: now, name: name),
+      home: HomeScreen(
+        exercises: exercises,
+        repository: InMemoryChecklistRepository(),
+        now: now,
+        name: name,
+      ),
     ),
   );
+  // Let today's (empty) progress load.
+  await tester.pumpAndSettle();
 }
 
 bool isChecked(WidgetTester tester, String exerciseName) {
@@ -111,10 +119,15 @@ void main() {
     expect(find.text(notice), findsNothing);
 
     await tester.pumpWidget(
-      const MaterialApp(
-        home: HomeScreen(exercises: three, showSampleNotice: true),
+      MaterialApp(
+        home: HomeScreen(
+          exercises: three,
+          repository: InMemoryChecklistRepository(),
+          showSampleNotice: true,
+        ),
       ),
     );
+    await tester.pumpAndSettle();
     expect(find.text(notice), findsOneWidget);
   });
 
@@ -132,10 +145,15 @@ void main() {
       MediaQuery(
         data: const MediaQueryData(textScaler: TextScaler.linear(2)),
         child: MaterialApp(
-          home: HomeScreen(exercises: many, now: tuesdayMorning),
+          home: HomeScreen(
+            exercises: many,
+            repository: InMemoryChecklistRepository(),
+            now: tuesdayMorning,
+          ),
         ),
       ),
     );
+    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
     // scrollUntilVisible stops once the tile is built in the list's cache
